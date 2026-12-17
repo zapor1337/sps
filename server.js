@@ -3,7 +3,7 @@ import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
 
 
-import { User, Room, Request } from './db.js'
+import { Request } from './db.js'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const app = express()
 const PORT = 3000
@@ -70,27 +70,21 @@ app.get('/dashboard', (req, res) => {
 
 
 
-console.log('=== UserModel ===')
-console.log('findById(1):', User.findById(1))
-console.log("findByLogin('ivan'):", User.findByLogin('ivan'))
-console.log('findAll().length:', User.findAll().length)
-console.log('count():', User.count())
-console.log("exists('ivan'):", User.exists('ivan'))
-console.log("exists('ghost'):", User.exists('ghost'))
+// Создать заявку
+const newRequest = Request.create({
+  userId: 1,
+  roomId: 2,
+  dateStart: '2027-04-10',
+  payment: 'При очном посещении'
+})
+console.log('Создана заявка:', newRequest)
 
-console.log('=== RoomModel ===')
-console.log('findAll().length:', Room.findAll().length)
-console.log('findById(1):', Room.findById(1))
-console.log("findByType('Аудитория'):", Room.findByType('Аудитория'))
-console.log('count():', Room.count())
+// Обновить статус
+const result = Request.updateStatus(newRequest.id, 'Мероприятие назначено')
+console.log('Обновлено строк:', result.changes)
 
-console.log('=== RequestModel ===')
-console.log('findById(1):', Request.findById(1))
-console.log('findByUser(1):', Request.findByUser(1))
-console.log('findAllDetailed():', Request.findAllDetailed())
-console.log('count():', Request.count())
-
-
+// Проверить
+console.log('После обновления:', Request.findById(newRequest.id))
 
 app.listen(PORT, () => {
   console.log(`Сервер: http://localhost:${PORT}`)

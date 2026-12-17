@@ -114,6 +114,7 @@ db.exec(`
   );
 `);
 
+
 const reviewsCount = db.prepare(
   'SELECT COUNT(*) AS c FROM reviews'
 ).get().c;
@@ -132,21 +133,22 @@ if (reviewsCount === 0) {
   console.log('Тестовые отзывы добавлены');
 }
 
+// join
 const reviews = db.prepare(`
   SELECT
-    requests.id AS id,
-    requests.date_start AS date_start,
-    users.fio AS user_fio,
-    rooms.name AS room_name,
-    reviews.rating AS rating,
-    reviews.comment AS comment
-  FROM requests
-  JOIN users ON requests.user_id = users.id
-  JOIN rooms ON requests.room_id = rooms.id
-  JOIN reviews ON requests.id = reviews.request_id
+    r.id,
+    r.date_start,
+    u.fio AS user_fio,
+    rm.name AS room_name,
+    rv.rating,
+    rv.comment
+  FROM requests r
+  JOIN users u ON u.id = r.user_id
+  JOIN rooms rm ON rm.id = r.room_id
+  JOIN reviews rv ON rv.request_id = r.id
 `).all();
 
-// Вывод результата в консоль
+
 console.log('Отзывы:');
 console.log(reviews);
 
